@@ -51,7 +51,7 @@ P.home=()=>{
   const shoes=DB.products.filter(p=>p.cat==='Chaussures'&&p.images.length);
   const cat=(img,t,att)=>`<div class="tile reveal" ${att}><img src="${img}" alt="${t}" loading="lazy"><div class="cap"><h3>${t}</h3><span class="btn light sm">Acheter</span></div></div>`;
   const col=(img,k,t,p,att)=>`<div class="tile wide reveal" ${att}><img src="${img}" alt="${t}" loading="lazy"><div class="cap"><span class="eyebrow">${k}</span><h3>${t}</h3><p>${p}</p><span class="btn light sm">Acheter</span></div></div>`;
-  return `<section class="hero2"><picture><source media="(max-width:760px)" srcset="img/hero-p.jpg"><img src="img/hero-l.jpg" alt="Mannequin Bob Sport en tenue noire, lunettes de soleil"></picture><div class="in wrap"><span class="eyebrow">Collection mode homme</span><h1>Le style<br>Bob Sport</h1><p>Vêtements, chaussures et accessoires de grandes marques, aux boutiques d'Angré, Yopougon et Zone 4.</p><div class="btns"><button class="btn light" data-go="catalog" data-cat="Vêtements">Vêtements</button><button class="btn light" data-go="catalog" data-q="sport">Sport</button></div></div></section>
+  return `<section class="hero2" id="hero"><div class="hs" id="hs"><div class="hp"><picture><source media="(max-width:760px)" srcset="img/hero-p.jpg"><img src="img/hero-l.jpg" alt="Mannequin Bob Sport en tenue noire, lunettes de soleil"></picture></div><div class="hc">${P.collection(true)}</div></div><h1 class="hmini">Bob Sport<small>Mode homme</small></h1><div class="btns"><button class="btn" data-go="catalog" data-cat="Vêtements">Vêtements</button><button class="btn" data-go="catalog" data-q="sport">Sport</button></div><div class="hdrag" id="hdrag" role="button" tabindex="0" aria-label="Glisser vers la nouvelle collection" title="Nouvelle collection"><span>›</span><span>›</span><span>›</span></div><button class="hback" data-act="hclose" aria-label="Retour à la photo" title="Retour"><span>‹</span><span>‹</span><span>‹</span></button></section>
   ${promoTomb()}
   <section class="sec"><div class="wrap"><div class="sh"><div><h2>Toutes catégories</h2></div></div><div class="row4">
    ${cat('img/cat-vetements.jpg','Vêtements','data-go="catalog" data-cat="Vêtements"')}${cat('img/cat-chaussures.jpg','Chaussures','data-go="catalog" data-cat="Chaussures"')}${cat('img/cat-accessoires.jpg','Accessoires','data-go="catalog" data-cat="Accessoires"')}
@@ -124,11 +124,28 @@ const COLL=[
  {img:'rail-6-jean',n:'Veste en Jean Délavé',p:35000,tag:'NOUVEAU',txt:'Denim bleu délavé, boutonnée, coupe droite.',cat:'Vêtements',sub:'Vestes'},
  {img:'rail-7-sweat-beige',n:'Sweat à capuche Sable',p:25000,o:31500,tag:'-20 %',txt:'Teinte sable, molleton brossé, poche kangourou.',cat:'Vêtements',sub:'Sweats',left:5}
 ];
-P.collection=()=>`<section class="coll"><div class="wrap"><span class="eyebrow">Nouvelle collection</span><h1>Streetwear<br>premium</h1></div>
+P.collection=(embed)=>`<section class="coll${embed?' emb':''}">${embed?'':'<div class="wrap"><span class="eyebrow">Nouvelle collection</span><h1>Streetwear<br>premium</h1></div>'}
  <div class="rail" id="rail"><div class="rod"></div><div class="trk" id="rtrk">${COLL.map((c,i)=>`<div class="ri" data-i="${i}"><div class="sw"><img src="img/rail/${c.img}.webp" alt="${esc(c.n)}" ${i<3?'':'loading="lazy"'}><span class="tg${/^-/.test(c.tag)?' pr':c.tag==='NOUVEAU'?' nw':' lf'}"><i></i>${c.tag}</span></div></div>`).join('')}</div>
  <button class="rb prev" data-act="rprev" aria-label="Précédent">‹</button><button class="rb next" data-act="rnext" aria-label="Suivant">›</button></div>
  <div class="wrap rinfo" id="rinfo" aria-live="polite"></div>
  <div class="wrap rdots" id="rdots">${COLL.map((c,i)=>`<button data-act="rgo" data-i="${i}" aria-label="Pièce ${i+1}"></button>`).join('')}</div></section>`;
+function heroOpen(on){
+ const hs=$('#hs'),h=$('#hero');if(!hs||!h)return;S.hs=!!on;hs.style.transition='';hs.style.transform=on?'translateX(-50%)':'translateX(0)';h.classList.toggle('open',!!on);
+  if(on){railShow(S.rail?S.rail.i:2);railAuto(true)}else clearInterval(railAuto.t)
+}
+function heroInit(){
+ const d=$('#hdrag'),hs=$('#hs'),h=$('#hero');if(!d||!hs||!h)return;
+ let x0=null,moved=false,W=1;
+ d.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false;W=h.clientWidth*.4;try{d.setPointerCapture(e.pointerId)}catch(_){}hs.style.transition='none'});
+ d.addEventListener('pointermove',e=>{if(x0===null)return;const dx=Math.max(0,Math.min(W,x0-e.clientX));if(dx>6)moved=true;hs.style.transform=`translateX(${-50*dx/W}%)`});
+ d.addEventListener('pointerup',e=>{if(x0===null)return;const dx=Math.max(0,Math.min(W,x0-e.clientX));x0=null;heroOpen(!moved||dx/W>.3)});
+ d.addEventListener('pointercancel',()=>{x0=null;heroOpen(false)});
+ d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowRight'){e.preventDefault();heroOpen(true)}});
+ let t0=null;const hp=h.querySelector('.hp');
+ hp.addEventListener('touchstart',e=>{t0=e.touches[0].clientX},{passive:true});
+ hp.addEventListener('touchend',e=>{if(t0===null)return;const dx=e.changedTouches[0].clientX-t0;t0=null;if(dx<-60)heroOpen(true)});
+}
+function railLive(){return S.route==='collection'||(S.route==='home'&&S.hs)}
 function railShow(i,user){
  const R=S.rail;if(!R)return;R.i=(i+COLL.length)%COLL.length;const c=COLL[R.i];
  const trk=$('#rtrk'),rail=$('#rail');if(!trk||!rail)return;
@@ -140,12 +157,12 @@ function railShow(i,user){
  if(user)railAuto(true)
 }
 function railAuto(reset){
- clearInterval(railAuto.t);const R=S.rail;if(!R||S.route!=='collection')return;
+ clearInterval(railAuto.t);const R=S.rail;if(!R||!railLive())return;
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- railAuto.t=setInterval(()=>{if(S.route!=='collection'){clearInterval(railAuto.t);return}if(!R.hold)railShow(R.i+1)},4200)
+ railAuto.t=setInterval(()=>{if(!railLive()){clearInterval(railAuto.t);return}if(!R.hold)railShow(R.i+1)},4200)
 }
 function railInit(){
- clearInterval(railAuto.t);if(S.route!=='collection'){S.rail=null;return}
+ clearInterval(railAuto.t);if(S.route!=='collection'&&S.route!=='home'){S.rail=null;return}
  S.rail={i:2,hold:false};railShow(2);
  const rail=$('#rail');let x0=null;
  rail.addEventListener('mouseenter',()=>S.rail.hold=true);rail.addEventListener('mouseleave',()=>S.rail.hold=false);
@@ -155,8 +172,8 @@ function railInit(){
  window.addEventListener('keydown',railKey);railAuto();
  setTimeout(()=>railShow(S.rail.i),400);
 }
-function railKey(e){if(S.route!=='collection'||!S.rail)return;if(e.key==='ArrowRight')railShow(S.rail.i+1,true);if(e.key==='ArrowLeft')railShow(S.rail.i-1,true)}
-window.addEventListener('resize',()=>{if(S.route==='collection'&&S.rail)railShow(S.rail.i)});
+function railKey(e){if(!railLive()||!S.rail)return;if(e.key==='Escape'&&S.route==='home'){heroOpen(false);return}if(e.key==='ArrowRight')railShow(S.rail.i+1,true);if(e.key==='ArrowLeft')railShow(S.rail.i-1,true)}
+window.addEventListener('resize',()=>{if((S.route==='collection'||S.route==='home')&&S.rail)railShow(S.rail.i)});
 P.categories=()=>`<div class="chead"><div class="wrap"><div class="crumb"><a data-go="home">Accueil</a> / Toutes les catégories</div><h1>Toutes les catégories</h1></div></div><div class="wrap sec">${Object.keys(DB.tree).map(c=>`<div style="margin-bottom:50px"><div class="sh"><h2>${c}</h2><a class="link" data-go="catalog" data-cat="${c}">Tout voir (${DB.products.filter(p=>p.cat===c).length})</a></div><div class="subs">${DB.tree[c].map(s=>`<a data-go="catalog" data-cat="${c}" data-sub="${s}">${s} (${DB.products.filter(p=>p.sub===s).length})</a>`).join('')}</div></div>`).join('')}</div>`;
 P.brands=()=>`<div class="chead"><div class="wrap"><div class="crumb"><a data-go="home">Accueil</a> / Marques</div><h1>Les marques</h1><p>Toutes les signatures disponibles en boutique.</p></div></div><div class="wrap sec"><div class="brands" style="grid-template-columns:repeat(4,1fr)">${DB.brands.map(b=>`<a data-go="catalog" data-brand="${esc(b)}" style="flex-direction:column">${esc(b)}<small style="font:12px var(--b);letter-spacing:.1em;margin-top:6px;opacity:.7">${DB.products.filter(p=>p.brand===b).length} articles</small></a>`).join('')}</div></div>`;
 
@@ -311,8 +328,8 @@ function render(){
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
  $$('.reveal').forEach(el=>io.observe(el));
  $('#view').style.animation='none';void $('#view').offsetWidth;$('#view').style.animation='';
- if(S.route==='collection')railInit();if(S.route==='home')tombInit();else clearInterval(railAuto.t);
- document.title='Bob Sport — '+({collection:'Nouvelle collection',home:'Mode homme',catalog:'Catalogue',product:'Produit',cart:'Panier',checkout:'Commande',auth:'Compte',account:'Mon compte',favs:'Favoris',track:'Suivi',admin:'Administration'}[S.route]||'Boutique');
+ S.hs=false;if(S.route==='collection'||S.route==='home')railInit();if(S.route==='home'){tombInit();heroInit()}else if(S.route!=='collection')clearInterval(railAuto.t);
+ document.body.dataset.route=S.route;document.title='Bob Sport — '+({collection:'Nouvelle collection',home:'Mode homme',catalog:'Catalogue',product:'Produit',cart:'Panier',checkout:'Commande',auth:'Compte',account:'Mon compte',favs:'Favoris',track:'Suivi',admin:'Administration'}[S.route]||'Boutique');
 }
 function refreshCounts(bump){const n=DB.cart.reduce((a,i)=>a+i.qty,0);const c=$('#cartN'),f=$('#favN');if(c){c.textContent=n||'';if(bump){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}if(f)f.textContent=DB.favs.length||''}
 function openSearch(){$('#search').classList.add('on');$('#scrim').classList.remove('on');setTimeout(()=>$('#sq').focus(),300);suggest('')}
@@ -359,7 +376,7 @@ document.addEventListener('click',e=>{
  if(a){const act=a.dataset.act,v=a.dataset.v;
   if(act==='fav'){e.stopPropagation();const id=a.dataset.id;const i=DB.favs.indexOf(id);i>=0?DB.favs.splice(i,1):DB.favs.push(id);saveDB();if(S.route==='favs'||S.route==='product'||S.route==='account')render();else{$$('.fav[data-id="'+id+'"]').forEach(b=>b.classList.toggle('on',DB.favs.includes(id)))}refreshCounts(true);return}
   if(act==='shnext'||act==='shprev'){const e=$('#shoes');if(e)e.scrollBy({left:(act==='shnext'?1:-1)*e.clientWidth*.8,behavior:'smooth'});return}
-  if(act==='rnext'){railShow(S.rail.i+1,true);return}if(act==='rprev'){railShow(S.rail.i-1,true);return}if(act==='rgo'){railShow(+a.dataset.i,true);return}
+  if(act==='hclose'){heroOpen(false);return}if(act==='rnext'){railShow(S.rail.i+1,true);return}if(act==='rprev'){railShow(S.rail.i-1,true);return}if(act==='rgo'){railShow(+a.dataset.i,true);return}
   if(act==='menu'){$('#drawer').classList.add('on');$('#scrim').classList.add('on');return}
   if(act==='search'){openSearch();return}
   if(act==='closesearch'){closeAll();return}
