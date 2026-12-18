@@ -406,9 +406,9 @@ header.top .icons{background:none;border:0;box-shadow:none;-webkit-backdrop-filt
 @media(max-width:900px){.hero2>.btns{bottom:30px}.hero2 .btn{padding:10px 22px}.hc .coll.emb{padding-bottom:110px}.hc .rail{height:clamp(240px,calc(100svh - 440px),440px)}}
 /* Nos produits : mêmes proportions que la page Nike de référence (écran 1832 px) */
 @font-face{font-family:'AntonH';src:url(fonts/anton.woff2) format('woff2');font-weight:400;font-display:swap}
-.sec.iconic{--s:calc(min(100vw,1920px)/1832);background:#fff;color:#111;padding:calc(var(--s)*52) 0 calc(var(--s)*58)}
+.sec.iconic{--s:calc(min(100vw,1920px)/1832*.88);background:#fff;color:#111;padding:calc(var(--s)*52) 0 calc(var(--s)*58)}
 .iconic .wrap{max-width:none;padding:0}
-.ibig{font:400 calc(var(--s)*84)/1 'AntonH','Anton','Impact','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.005em;color:#111;margin:0 auto calc(var(--s)*96);width:calc(var(--s)*1270);padding-left:calc(var(--s)*163);transform:scaleX(1.26);transform-origin:calc(var(--s)*163) 50%}
+.ibig{font:400 calc(var(--s)*84)/1 'AntonH','Anton','Impact','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.005em;color:#111;margin:0 auto calc(var(--s)*96);width:calc(var(--s)*1270);padding:0;text-align:center;transform:scaleX(1.26);transform-origin:50% 50%}
 .igrid{display:grid;grid-template-columns:repeat(8,calc(var(--s)*158.7));row-gap:calc(var(--s)*45);margin:0 auto;width:calc(var(--s)*1270);justify-content:center}
 .ic{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*9);text-align:center;cursor:pointer;color:#111}
 .ic span{display:flex;align-items:flex-end;justify-content:center;width:calc(var(--s)*64);height:calc(var(--s)*70)}
