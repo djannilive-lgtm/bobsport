@@ -404,3 +404,14 @@ header.top .icons{background:none;border:0;box-shadow:none;-webkit-backdrop-filt
 .hc .ri-in .btn{padding:10px 24px;font-size:10.5px;letter-spacing:.14em}
 .hc .ri-in h2{font-size:clamp(20px,2.4vw,28px)}.hc .ri-in .pr{font-size:17px;margin-bottom:10px}
 @media(max-width:900px){.hero2>.btns{bottom:30px}.hero2 .btn{padding:10px 22px}.hc .coll.emb{padding-bottom:110px}.hc .rail{height:clamp(240px,calc(100svh - 440px),440px)}}
+/* Nos produits : icônes détourées, un clic = le type */
+.sec.iconic{background:#fff;color:#111;padding:70px 0 80px}
+.ibig{font:700 clamp(54px,9.5vw,128px)/.9 var(--h);text-transform:uppercase;letter-spacing:-.005em;color:#111;margin:0 0 clamp(34px,5vw,70px);padding-left:clamp(0px,4vw,70px)}
+.igrid{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(26px,4vw,56px) 10px;max-width:1280px;margin:0 auto}
+.ic{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;cursor:pointer;color:#111}
+.ic span{display:flex;align-items:flex-end;justify-content:center;width:100%;height:clamp(78px,9vw,120px)}
+.ic img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s cubic-bezier(.3,.8,.2,1)}
+.ic b{font:500 13px/1.25 var(--b);letter-spacing:.01em;color:#111;max-width:110px}
+.ic:hover img{transform:translateY(-6px) scale(1.08)}.ic:hover b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){.igrid{grid-template-columns:repeat(4,1fr)}.ic span{height:96px}.ibig{padding-left:0}}
+@media(max-width:480px){.sec.iconic{padding:48px 0 56px}.igrid{gap:26px 6px}.ic b{font-size:12px}}
